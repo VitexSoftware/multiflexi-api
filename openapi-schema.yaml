@@ -2538,17 +2538,63 @@ components:
             properties:
               type:
                 type: string
-                enum: [text, string, password, file-path, bool, integer, set]
+                enum: [text, string, password, file-path, email, url, bool, integer, float, set, multiset]
                 description: Field type
               description:
+                oneOf:
+                  - type: string
+                  - type: object
+                    additionalProperties:
+                      type: string
+                description: Field description, plain or a map of language code to text
+              hint:
+                oneOf:
+                  - type: string
+                  - type: object
+                    additionalProperties:
+                      type: string
+                description: Field hint, plain or a map of language code to text
+              category:
                 type: string
-                description: Field description
+                enum: [API, Database, Behavior, Security, Other]
+                description: Group of this configuration key
               defval:
                 type: string
-                description: Default value
+                description: Default value (comma separated list for multiset)
               required:
                 type: boolean
                 description: Whether this field is required
+              options:
+                description: Allowed values for set/multiset - list of values, value-to-label map, or list of value/label/description objects (labels may be localized)
+                oneOf:
+                  - type: array
+                    items:
+                      oneOf:
+                        - type: string
+                        - type: object
+                          required: [value]
+                          properties:
+                            value:
+                              type: string
+                            label:
+                              oneOf:
+                                - type: string
+                                - type: object
+                                  additionalProperties:
+                                    type: string
+                            description:
+                              oneOf:
+                                - type: string
+                                - type: object
+                                  additionalProperties:
+                                    type: string
+                  - type: object
+                    additionalProperties:
+                      oneOf:
+                        - type: string
+                        - type: object
+                          additionalProperties:
+                            type: string
           example:
             ACCOUNT_NUMBER:
               type: text
