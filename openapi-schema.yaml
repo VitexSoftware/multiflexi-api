@@ -636,6 +636,330 @@ paths:
       security:
         - basicAuth: []
 
+  '/flow/':
+    post:
+      tags:
+        - flow
+      summary: Deploy a flow from Node-RED
+      description: Creates a flow or a new version of it from one Node-RED tab (nodered_tab_id, nodes, wires). Executed by multiflexi-eventor, not by Node-RED. Non-admin users may deploy only flows of their companies and may not use event triggers.
+      operationId: syncFlow
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [nodered_tab_id, nodes]
+              properties:
+                nodered_tab_id: {type: string}
+                name: {type: string}
+                company_id: {type: integer, nullable: true}
+                enabled: {type: boolean}
+                nodes: {type: array, items: {type: object}}
+                wires: {type: array, items: {type: object}}
+      responses:
+        '200':
+          description: Flow created or new version deployed
+        '400':
+          description: Invalid flow graph
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          description: Access denied
+      security:
+        - basicAuth: []
+
+  '/flows.{suffix}':
+    get:
+      tags:
+        - flow
+      summary: List flows
+      description: Flows visible to the caller (all for admins, otherwise flows of the caller companies).
+      operationId: listFlows
+      parameters:
+        - name: suffix
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [json, xml, yaml, html]
+            default: "json"
+      responses:
+        '200':
+          description: successful operation
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          description: Access to the flow is not permitted
+        '404':
+          description: Flow not found
+      security:
+        - basicAuth: []
+
+  '/flow/{flowId}.{suffix}':
+    get:
+      tags:
+        - flow
+      summary: Get flow
+      description: Flow with nodes and wires of its current version.
+      operationId: getFlowById
+      parameters:
+        - name: flowId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+        - name: suffix
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [json, xml, yaml, html]
+            default: "json"
+      responses:
+        '200':
+          description: successful operation
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          description: Access to the flow is not permitted
+        '404':
+          description: Flow not found
+      security:
+        - basicAuth: []
+
+  '/flow/{flowId}/runs.{suffix}':
+    get:
+      tags:
+        - flow
+      summary: List flow runs
+      description: Recent runs of a flow.
+      operationId: listFlowRuns
+      parameters:
+        - name: flowId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+        - name: suffix
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [json, xml, yaml, html]
+            default: "json"
+      responses:
+        '200':
+          description: successful operation
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          description: Access to the flow is not permitted
+        '404':
+          description: Flow not found
+      security:
+        - basicAuth: []
+
+  '/flow/{flowId}/run.{suffix}':
+    post:
+      tags:
+        - flow
+      summary: Start a flow manually
+      description: Optional body {payload, node}. Returns 202 with flow_run_id; 409 when the flow is disabled or has no startable node.
+      operationId: runFlow
+      parameters:
+        - name: flowId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+        - name: suffix
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [json, xml, yaml, html]
+            default: "json"
+      responses:
+        '200':
+          description: Run requested
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          description: Access to the flow is not permitted
+        '404':
+          description: Flow not found
+      security:
+        - basicAuth: []
+
+  '/flow/{flowId}/enable.{suffix}':
+    post:
+      tags:
+        - flow
+      summary: Enable flow
+      description: 
+      operationId: enableFlow
+      parameters:
+        - name: flowId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+        - name: suffix
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [json, xml, yaml, html]
+            default: "json"
+      responses:
+        '200':
+          description: successful operation
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          description: Access to the flow is not permitted
+        '404':
+          description: Flow not found
+      security:
+        - basicAuth: []
+
+  '/flow/{flowId}/disable.{suffix}':
+    post:
+      tags:
+        - flow
+      summary: Disable flow
+      description: 
+      operationId: disableFlow
+      parameters:
+        - name: flowId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+        - name: suffix
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [json, xml, yaml, html]
+            default: "json"
+      responses:
+        '200':
+          description: successful operation
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          description: Access to the flow is not permitted
+        '404':
+          description: Flow not found
+      security:
+        - basicAuth: []
+
+  '/flow/{flowId}/nodered.{suffix}':
+    get:
+      tags:
+        - flow
+      summary: Flow as Node-RED import
+      description: Tab and nodes in Node-RED import format, to open a stored flow in the editor.
+      operationId: getFlowNodeRed
+      parameters:
+        - name: flowId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+        - name: suffix
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [json, xml, yaml, html]
+            default: "json"
+      responses:
+        '200':
+          description: successful operation
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          description: Access to the flow is not permitted
+        '404':
+          description: Flow not found
+      security:
+        - basicAuth: []
+
+  '/flow-run/{flowRunId}.{suffix}':
+    get:
+      tags:
+        - flow
+      summary: Get flow run
+      description: Run with its steps and jobs.
+      operationId: getFlowRun
+      parameters:
+        - name: flowRunId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+        - name: suffix
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [json, xml, yaml, html]
+            default: "json"
+      responses:
+        '200':
+          description: successful operation
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          description: Access to the flow is not permitted
+        '404':
+          description: Flow not found
+      security:
+        - basicAuth: []
+
+  '/flow-run/{flowRunId}/cancel.{suffix}':
+    post:
+      tags:
+        - flow
+      summary: Cancel flow run
+      description: Skips pending steps; running jobs finish.
+      operationId: cancelFlowRun
+      parameters:
+        - name: flowRunId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+        - name: suffix
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [json, xml, yaml, html]
+            default: "json"
+      responses:
+        '200':
+          description: successful operation
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          description: Access to the flow is not permitted
+        '404':
+          description: Flow not found
+      security:
+        - basicAuth: []
+
   '/auditlog.{suffix}':
     get:
       tags:
