@@ -1,3 +1,10 @@
+multiflexi (2.3.6) unstable; urgency=medium
+
+  * Stop building the multiflexi and multiflexi-common packages. They were
+    empty and shadowed the real ones from the multiflexi-common repository.
+
+ -- vitex <info@vitexsoftware.cz>  Thu, 17 Dec 2026 14:45:31 +0100
+
 multiflexi (2.3.5) unstable; urgency=medium
 
   * OpenAPI: add security basicAuth to credential, credential_type, and
